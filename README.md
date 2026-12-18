@@ -1,5 +1,7 @@
 # AlphaCue · AI-Trading-Agent
 
+**AlphaCue**는 공시와 주가 흐름에서 초과수익(Alpha)의 실마리가 될 매매 신호(Cue)를 찾겠다는 뜻으로 지은 이름입니다.
+
 국내 주식의 시세와 기업 발표를 함께 읽고 매수 종목, 진입 보류, 매도 시점을 결정하는 연구용 코드입니다. 실제 주문은 전송하지 않습니다.
 
 [학습 가이드](hackathon_24h/README.md) · [시계열 모델](hackathon_24h/danseo/market.py) · [7B 학습](hackathon_24h/q7/train.py) · [9B 판단](hackathon_24h/fusion/verified.py) · [계좌 재생](hackathon_24h/d01_eval/replay.py)
