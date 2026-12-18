@@ -12,3 +12,7 @@ __pycache__/
 *.pt
 *.safetensors
 *.pyc
+
+/GOAL*.md
+/LLM_AGENT.html
+/VALIDATION.md
