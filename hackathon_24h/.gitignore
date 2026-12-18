@@ -1,0 +1,14 @@
+/.venv/
+/local/
+/data/
+/artifacts/
+/output/
+/.codex-finalizer/
+.env*
+__pycache__/
+*.db
+*.sqlite*
+*.log
+*.pt
+*.safetensors
+*.pyc
