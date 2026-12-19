@@ -1,0 +1,24 @@
+[portfolio]
+initial = 10000000
+weight = 0.20
+risk = 0.005
+volume = 0.01
+gap = 0.02
+stop = 0.03
+daily_loss = 0.02
+freeze = 0.08
+emergency = 0.10
+buy_fee = 0.0005
+sell_fee = 0.0025
+
+[universe]
+min_turnover = 3000000000
+limit = 150
+history = 20
+
+[training]
+rank = 8
+alpha = 16
+lr = 0.0001
+accumulate = 4
+seed = 1915

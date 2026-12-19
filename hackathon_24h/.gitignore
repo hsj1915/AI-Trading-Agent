@@ -16,3 +16,27 @@ __pycache__/
 /GOAL*.md
 /LLM_AGENT.html
 /VALIDATION.md
+
+# Frozen research checkouts retained locally for original manifest verification.
+/*.py
+/d01_eval/
+/d02_checks/
+/danseo/
+/fusion/
+/q7/
+/q7eval/
+/q9/
+/src/*
+!/src/alphacue/
+/tests/*
+!/tests/unit/
+/docs/*
+!/docs/alphacue-pipeline.svg
+!/docs/validation-release.md
+/config/*
+!/config/D01_sources.txt
+!/config/D03_links.txt
+!/config/D03.md
+!/config/D04.md
+!/config/D05.md
+/AGENTS.md
