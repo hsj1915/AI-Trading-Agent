@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1512" viewBox="0 0 1080 1512" lang="ko" role="img" aria-labelledby="title description">
-<title id="title">AlphaCue의 매매 판단 과정</title>
-<desc id="description">오전 11시에 국내 주식 5분봉에서 최대 5종목을 선정한다. 두 릿지 회귀가 예상 순수익과 손실을 추정하면 Qwen3.5 9B 기본형이 매수 종목을 선택하거나 보류한다. 보류 시 11시 30분에 한 번 더 판단한다. 같은 매수 기록으로 공개 실험의 30분 고정 청산과 별도 연구 모델 FinExit-9B의 조기 매도 및 보유 판단을 비교한다.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2072" viewBox="0 0 1080 2072" lang="ko" role="img" aria-labelledby="title description">
+<title id="title">FinExit-9B의 학습과 AlphaCue의 매매 판단 과정</title>
+<desc id="description">기업 뉴스에서 출시·판매 표현을 찾고 KIND 공시에서 계약 해지 등 위험 사건을 구분한다. 국내 주식 5분봉으로 매도와 보유의 순수익률 차이를 계산해 학습 가중치에 반영한다. Qwen3.5 9B를 QLoRA로 미세조정한 모델이 FinExit-9B다. 백테스트에서는 뉴스와 공시를 매매 신호로 쓰지 않았다. 오전 11시에 최대 5종목의 예상 순수익과 손실을 비교한 Qwen3.5 9B 기본형이 매수 종목을 선택하거나 보류한다. 보류 시 11시 30분에 한 번 더 판단한다. 같은 매수 기록으로 30분 고정 청산과 FinExit-9B의 매도·보유 판단을 비교한다.</desc>
 <style>
 text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1d1d1f;text-anchor:middle;letter-spacing:-.7px}
 .h{font-size:32px;font-weight:700;letter-spacing:-1.2px}
@@ -10,8 +10,31 @@ text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-sys
 .line{stroke:#adb5bf;stroke-width:2.2;stroke-linecap:round;fill:none}
 .flow{stroke:#06c;stroke-width:2.3;stroke-linecap:round;fill:none}
 </style>
-<rect width="1080" height="1512" rx="28" fill="#f5f5f7"/>
-<text class="k" x="540" y="58">11:00 · 국내 주식 5분봉</text>
+<rect width="1080" height="2072" rx="28" fill="#f5f5f7"/>
+<g id="training">
+<text class="k" x="540" y="56">금융 특화 모델 · 학습 데이터와 판단 예시</text>
+<text class="n" x="540" y="116">FinExit-9B는 무엇을 배웠을까?</text>
+<text class="k" x="190" y="182">기업 뉴스 발췌문</text>
+<text class="k" x="540" y="182">한국거래소 KIND 공시</text>
+<text class="k" x="890" y="182">국내 주식 5분봉</text>
+<text class="h" x="190" y="228">출시·판매 표현 확인</text>
+<text class="h" x="540" y="228">위험 사건 분류</text>
+<text class="h" x="890" y="228">매도와 보유 비교</text>
+<text class="b" x="190" y="271">신제품 출시 → 있음</text>
+<text class="b" x="190" y="306">임원 인사 발표 → 없음</text>
+<text class="b" x="540" y="271">공급계약 해지 → 위험</text>
+<text class="b" x="540" y="306">공급계약 체결 → 기타</text>
+<text class="b" x="890" y="271">급락·반등 구간에서</text>
+<text class="b" x="890" y="306">두 선택의 순수익률 계산</text>
+<path class="line" d="M190 335v9q0 18 18 18h664q18 0 18-18v-9M540 335v49"/>
+<circle cx="540" cy="384" r="4.5" fill="#06c"/>
+<text class="k" x="540" y="428">Qwen3.5 9B · 4비트 QLoRA</text>
+<text class="h" x="540" y="477">기반 모델은 고정하고 어댑터만 학습</text>
+<text class="b" x="540" y="519">매도와 보유의 손익 차이가 큰 사례에 더 높은 학습 가중치를 줬습니다.</text>
+<path d="M60 560H1020" stroke="#c8cbd1" stroke-width="1.5"/>
+</g>
+<g id="backtest" transform="translate(0 560)">
+<text class="k" x="540" y="58">11:00 · 국내 주식 5분봉으로 후보 선정</text>
 <text class="h" x="540" y="109">업종 강세와 거래대금으로 최대 5종목 선정</text>
 <path class="line" d="M540 142v22M278 190v-8q0-18 18-18h488q18 0 18 18v8"/>
 <text class="k" x="278" y="234">릿지 회귀 1</text>
@@ -35,7 +58,7 @@ text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-sys
 <path class="flow" d="M802 759v10q0 15-15 15H603M477 784H293q-15 0-15-15v-9m-7 7 7-8 7 8"/>
 <text class="k" x="540" y="791">매수 선택</text>
 <path d="M60 829H1020" stroke="#c8cbd1" stroke-width="1.5"/>
-<text class="k" x="540" y="887">모의 매수 체결 · 같은 종목과 진입 시점</text>
+<text class="k" x="540" y="887">모의 매수 후 비교 · 뉴스와 공시는 매매 신호에서 제외</text>
 <text class="n" x="540" y="948">언제 매도할까?</text>
 <path class="line" d="M540 980v22M278 1028v-8q0-18 18-18h488q18 0 18 18v8"/>
 <circle cx="278" cy="1028" r="4.5" fill="#06c"/>
@@ -56,4 +79,5 @@ text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-sys
 <circle cx="540" cy="1386" r="4.5" fill="#06c"/>
 <text class="h" x="540" y="1441">순수익률과 최대낙폭 비교</text>
 <text class="b" x="540" y="1480">두 실험 모두 손절과 계좌 위험 한도를 우선합니다.</text>
+</g>
 </svg>
