@@ -23,15 +23,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install -r requirements-dev.txt
-      - run: ruff check src/alphacue tests/unit examples
-      - run: ruff format --check src/alphacue tests/unit examples
+      - run: ruff check src/alphacue tests/unit
+      - run: ruff format --check src/alphacue tests/unit
       - run: python -m mypy
       - run: python -m unittest discover -s tests/unit
       - run: python -O -m unittest discover -s tests/unit
       - run: python -m alphacue demo
-      - run: python examples/build_fixture.py
-      - run: python -m alphacue import-snapshot sample fixture fixture
-      - run: python -m alphacue validate sample
-      - run: python -m alphacue.strategy demo
-      - run: python -m alphacue.strategy train cpu_check sample 20270217 20270303 --snapshot
-      - run: python -m alphacue prepare trial labels 20260201
+      - run: python -m alphacue --help

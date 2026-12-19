@@ -1,7 +1,6 @@
 """Causal features over KST bars. Slot t only observes slots [0, t)."""
 
 from dataclasses import dataclass
-from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -70,26 +69,11 @@ class Panel:
         )[: cfg["limit"]]
 
 
-def synthetic() -> Panel:
-    rng = np.random.default_rng(1915)
-    dims = (22, 12, 73)
-    prices = 10000 * np.exp(rng.normal(0, 0.002, dims).cumsum(2))
-    o, c = prices[:, :, :-1], prices[:, :, 1:]
-    b = np.stack(
-        [o, np.maximum(o, c), np.minimum(o, c), c, rng.integers(50, 5000, o.shape)], axis=-1
-    )
-    days = tuple(
-        (date(2025, 1, 6) + timedelta(days=n + 2 * (n // 5))).strftime("%Y%m%d")
-        for n in range(len(b))
-    )
-    return Panel(b, days, tuple(f"S{i:02d}" for i in range(12)), ("demo",) * 12)
-
-
-def features(panel: Panel, i: int, t: int, *, screen: bool = True) -> dict[str, dict]:
+def features(panel: Panel, i: int, t: int) -> dict[str, dict]:
     """Use completed bars, trailing relative volume and a peer group excluding self."""
     require(0 <= i < len(panel.days) and 12 <= t <= 72, "Invalid observation")
     a = panel.bars[i, :, :t]
-    indices = panel.eligible(i) if screen else list(range(len(a)))
+    indices = panel.eligible(i)
     good = [j for j in indices if a[j, -1, 4] > 0 and a[j, -12:, 0].min() > 0]
     if len(good) < 2:
         return {}
@@ -125,8 +109,8 @@ def features(panel: Panel, i: int, t: int, *, screen: bool = True) -> dict[str, 
     return ans
 
 
-def candidates(snapshot: dict[str, dict], events: list[str]) -> list[str]:
-    """Deterministic sector leader, positive momentum, volume surge and event pool."""
+def candidates(snapshot: dict[str, dict]) -> list[str]:
+    """Deterministic sector leader, positive momentum, volume surge and relative strength."""
     if not snapshot:
         return []
     liquid = sorted(snapshot, key=lambda c: (-snapshot[c]["rv"], c))
@@ -138,7 +122,4 @@ def candidates(snapshot: dict[str, dict], events: list[str]) -> list[str]:
         leaders,
         key=lambda c: (-(snapshot[c]["x"][3] - snapshot[c]["x"][0]), -snapshot[c]["amount"], c),
     )
-    news = [c for c in events if c in snapshot][:2]
-    return list(dict.fromkeys(sector[:1] + trend[:1] + news + liquid[:1] + rel[:1] + liquid[1:5]))[
-        :5
-    ]
+    return list(dict.fromkeys(sector[:1] + trend[:1] + liquid[:1] + rel[:1] + liquid[1:5]))[:5]

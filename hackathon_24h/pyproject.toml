@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "alphacue"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline decision research and paper-only order simulation for Korean equities"
 requires-python = ">=3.13,<3.14"
 dependencies = ["numpy==2.2.6"]
 
 [project.scripts]
-alphacue = "alphacue.cli:main"
+alphacue = "alphacue.strategy:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -36,5 +36,5 @@ warn_unused_ignores = true
 no_implicit_optional = true
 
 [[tool.mypy.overrides]]
-module = ["torch.*", "peft.*", "transformers.*", "bitsandbytes.*", "msvcrt"]
+module = ["torch.*", "transformers.*", "bitsandbytes.*", "msvcrt"]
 ignore_missing_imports = true

@@ -31,14 +31,8 @@ __pycache__/
 /tests/*
 !/tests/unit/
 /docs/*
-!/docs/alphacue-pipeline.svg
-!/docs/alphacue-current.svg
 !/docs/alphacue-entry.svg
-!/docs/validation-release.md
 /config/*
-!/config/D01_sources.txt
-!/config/D03_links.txt
-!/config/D03.md
-!/config/D04.md
-!/config/D05.md
+/examples/
+/equations/
 /AGENTS.md

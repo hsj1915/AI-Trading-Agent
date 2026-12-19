@@ -1,6 +1,6 @@
 # AlphaCue 실행 가이드
 
-대표 전략의 진입점은 [`alphacue.strategy`](src/alphacue/strategy.py)입니다. 두 개의 릿지 회귀를 학습하고 9B가 매수를 판단합니다. 청산은 체결 후 30분으로 고정합니다. 모든 명령은 `hackathon_24h` 디렉터리에서 실행하며 증권사 계정이 필요 없습니다.
+대표 전략의 진입점은 [`alphacue`](src/alphacue/strategy.py)입니다. 두 개의 릿지 회귀를 학습하고 9B가 매수를 판단합니다. 청산은 체결 후 30분으로 고정합니다. 모든 명령은 `hackathon_24h` 디렉터리에서 실행하며 증권사 계정이 필요 없습니다.
 
 ## 1. CPU에서 전체 흐름 확인
 
@@ -9,7 +9,7 @@
 ```powershell
 $env:PYTHONPATH = "src"
 $py = ".\.venv\Scripts\python.exe"
-& $py -B -m alphacue.strategy demo
+& $py -B -m alphacue demo
 & $py -B -m unittest discover -s tests/unit
 ```
 
@@ -17,7 +17,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 2. 학습 데이터 준비
 
-두 입력 형식 중 하나를 선택합니다. **가격 자료를 직접 준비해야** 과거 시장에서 평가할 수 있습니다. 개인 연구에서 사용한 원본 데이터와 9B 응답은 저장소에 포함하지 않습니다.
+**가격 자료를 직접 준비해야** 과거 시장에서 평가할 수 있습니다. 개인 연구에서 사용한 원본 데이터와 9B 응답은 저장소에 포함하지 않습니다.
 
 ### 직접 만든 가격 파일
 
@@ -34,19 +34,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 ```powershell
 # 날짜는 데이터에 실제로 있는 첫 평가일과 마지막 평가일로 바꾸세요.
-& $py -B -m alphacue.strategy train study01 prices 20261110 20261218
-```
-
-### 수집기 또는 합성 예제로 만든 스냅샷
-
-직접 만든 가격 파일 대신 기존 수집기의 결과를 쓸 수 있습니다. `data/universe.csv`에 `symbol,sector,asof` 열을 준비합니다. symbol은 6자리 종목 코드에 .KS 또는 .KQ를 붙이고 asof에는 첫 관측일 이전 또는 당일의 구성 기준일을 YYYYMMDD로 넣습니다. `& $py -B -m alphacue collect market01 universe`는 Yahoo Finance에서 최근 60일 범위의 5분봉을 요청하고 당일을 제외합니다. 자료 이용 조건을 확인하세요. 이 방식으로 고정된 과거 실험 구간을 항상 내려받을 수 있는 것은 아닙니다.
-
-아래 예시는 인터넷 없이 실행할 수 있습니다. 수집한 자료를 쓸 때는 `sample` 대신 `market01`을 쓰고 실행명과 날짜를 바꿉니다. 각 예제 생성과 학습 명령은 새 파일 또는 실행명으로만 실행됩니다.
-
-```powershell
-& $py -B examples/build_fixture.py
-& $py -B -m alphacue import-snapshot sample fixture fixture
-& $py -B -m alphacue.strategy train cpu_check sample 20270217 20270303 --snapshot
+& $py -B -m alphacue train study01 prices 20261110 20261218
 ```
 
 ## 3. 실제 9B 추론 준비
@@ -62,13 +50,12 @@ gpu = 'NVIDIA TITAN RTX'
 
 [장비 검사](src/alphacue/device.py)는 설치 경로, 프로젝트 전용 인터프리터, 모델 해시, GPU 이름, 사용 가능 메모리 15,500 MiB 이상, 사용률 70% 이하와 실행 잠금을 확인합니다. 추론은 CPU로 자동 전환되지 않습니다.
 
-다음 설치 명령은 **빈 전용 환경에서 한 번만** 실행합니다. D03 폴더에는 공통 라이브러리가, D04 폴더에는 9B용 버전이 설치됩니다. 7B 가중치나 문서 분류 과정은 필요 없습니다.
+다음 설치 명령은 빈 전용 환경에서 한 번 실행합니다. `local/D04`는 9B 추론용 패키지 경로이고, `local/D03/gpu.lock`은 같은 장비에서 중복 실행을 막기 위해 유지한 잠금 파일입니다.
 
 ```powershell
-& $py -B -m alphacue.strategy check study01
-& $py -m pip install --target local/D03/packages --extra-index-url https://download.pytorch.org/whl/cu126 torch==2.8.0+cu126 -r requirements-reader.txt
-& $py -m pip install --target local/D04 --no-deps -r requirements-judge.txt
-& $py -B -m alphacue fetch-model D04
+& $py -B -m alphacue check study01
+& $py -m pip install --target local/D04 --extra-index-url https://download.pytorch.org/whl/cu126 torch==2.8.0+cu126 -r requirements-gpu.txt
+& $py -B -m alphacue fetch-model
 ```
 
 `check`는 CPU에서 경로와 실행 소유권을 검사합니다. GPU 점유와 가중치 전체 해시는 실제 추론 전에 별도로 확인합니다. 모델은 [고정된 4비트 텍스트 체크포인트](src/alphacue/assets.toml)를 사용합니다.
@@ -76,11 +63,11 @@ gpu = 'NVIDIA TITAN RTX'
 ## 4. 추론하고 모의 체결하기
 
 ```powershell
-& $py -B -m alphacue.strategy infer study01
-& $py -B -m alphacue.strategy backtest study01
+& $py -B -m alphacue infer study01
+& $py -B -m alphacue backtest study01
 ```
 
-`study01`은 2단계에서 학습한 실행명입니다. 합성 스냅샷이면 두 명령과 `check`에 `cpu_check`를 사용합니다. 추론은 한 번 실행하고 백테스트는 저장된 답으로 다시 실행할 수 있습니다.
+`study01`은 2단계에서 학습한 실행명입니다. 추론은 한 번 실행하고 백테스트는 저장된 답으로 다시 실행할 수 있습니다.
 
 | 파일 | 내용 |
 |---|---|
@@ -98,5 +85,3 @@ gpu = 'NVIDIA TITAN RTX'
 - **대조군** — 같은 후보 중 `예상 순수익 − 0.25 × 예상 손실`이 가장 큰 종목을 선택하며, 최고점이 0 이하이면 보류합니다. 양쪽 모두 체결 후 30분 청산과 같은 위험 한도를 적용합니다.
 - **위험** — 종목당 20%, 계획 손실 0.5%, 거래량 1%, 허용 가격 상승 2%를 적용합니다. 계좌 고점보다 8% 하락하면 신규 진입을 중단하고 10% 하락하면 비상 매도를 요청합니다. 중단과 갭에 따라 체결 손실은 더 커질 수 있습니다. [설정 파일](src/alphacue/config.toml)
 - **단위** — `stats.agent`와 `stats.control`의 `net`, `mdd`, `stress_net`은 퍼센트입니다. `net_difference_pp`는 두 누적 수익률의 차이입니다. `median9_difference_pp`에는 9일 이동 수익률 중앙값 차이와 95% 블록 재표집 구간이 들어갑니다. 9일 미만이면 null입니다. 개별 계좌 원장의 수익률과 낙폭은 소수 비율입니다.
-
-[기존 7B 문서 분류 학습 가이드](https://github.com/hsj1915/AI-Trading-Agent/blob/1d2eda2865c0e9365aa1804605d131e113074bde/hackathon_24h/README.md)는 별도 연구 기록입니다.

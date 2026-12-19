@@ -13,13 +13,15 @@ from pathlib import Path
 from .runtime import ROOT, digest, gpu_profile, owned, require, verify_host
 
 SMI = Path(r"C:\Windows\System32\nvidia-smi.exe")
+
+# Keep the same machine lock as existing installations.
 LOCK = ROOT / "local/D03/gpu.lock"
 MODELS = ROOT / "artifacts/models"
-LIB = ROOT / "local/D03/packages"
+FALLBACK_LIB = ROOT / "local/D03/packages"
 
 
 def manifest(key: str) -> dict:
-    require(key in ("D03", "D04"), "Unknown model")
+    require(key == "D04", "Unknown model")
     with owned(Path(__file__).with_name("assets.toml")).open("rb") as f:
         return tomllib.load(f)[key]
 
@@ -32,7 +34,7 @@ def validate(key: str, base: Path, lock: Path, probe: Path) -> dict:
         owned(base, MODELS) == MODELS / (key + "_base") and owned(lock) == LOCK, "Unexpected asset"
     )
     require(probe == SMI and probe.resolve() == SMI, "Unexpected GPU probe")
-    for location in (LIB, ROOT / "local" / key, base):
+    for location in (FALLBACK_LIB, ROOT / "local" / key, base):
         owned(location)
         if location.exists():
             for p in location.iterdir():
@@ -94,11 +96,12 @@ def exclusive(key: str) -> Iterator[Path]:
 
     work = owned(ROOT / "local" / key)
     owned(LOCK.parent).mkdir(parents=True, exist_ok=True)
-    work.mkdir(parents=True, exist_ok=True)
-    paths = ([work] if key == "D04" else []) + [LIB]
+    paths = [work]
+    if FALLBACK_LIB.is_dir():
+        paths.append(FALLBACK_LIB)
     require(all(p.is_dir() for p in paths), "Install project-local GPU libraries first")
     require(
-        not {"transformers", "torch", "peft", "bitsandbytes"}.intersection(sys.modules),
+        not {"transformers", "torch", "bitsandbytes"}.intersection(sys.modules),
         "Start a fresh model process",
     )
     temp = owned(work / "tmp")

@@ -7,16 +7,16 @@ from pathlib import Path
 
 import numpy as np
 
-from .device import LOCK, MODELS, SMI, validate
+from .device import LOCK, MODELS, SMI, fetch_model, validate
 from .entry import evaluate, record, walk_forward
+from .inference import predictor
 from .market import Panel
 from .risk import Limits
 from .runtime import ROOT, day, digest, name, new_run, owned, require, save
-from .training import predictor
 
 
-def example() -> dict:
-    """Synthetic prices and a scripted vote. This does not call an LLM."""
+def synthetic() -> Panel:
+    """Generate a small deterministic panel for the offline smoke test."""
     rng = np.random.default_rng(1915)
     days = tuple(
         (date(2025, 1, 6) + timedelta(days=i + 2 * (i // 5))).strftime("%Y%m%d") for i in range(43)
@@ -27,7 +27,12 @@ def example() -> dict:
     bars = np.stack(
         [o, np.maximum(o, c), np.minimum(o, c), c, rng.integers(8000, 20000, c.shape)], axis=-1
     )
-    panel = Panel(bars, days, codes, ("demo",) * len(codes))
+    return Panel(bars, days, codes, ("demo",) * len(codes))
+
+
+def example() -> dict:
+    panel = synthetic()
+    days = panel.days
     limits = Limits.load()
     frames = walk_forward(panel, days[31], days[-1], limits)
 
@@ -46,19 +51,12 @@ def sources() -> dict:
     return {f.name: digest(f) for f in paths}
 
 
-def prices(data: str, snapshot: bool) -> Path:
-    if snapshot:
-        folder = owned(ROOT / "data" / name(data))
-        path = owned(folder / "bars.npz")
-        require(
-            digest(path) == read(folder / "manifest.json")["files"]["bars.npz"], "Snapshot changed"
-        )
-        return path
+def prices(data: str) -> Path:
     return owned(ROOT / "data" / (name(data) + ".npz"))
 
 
-def train(run: str, data: str, start: str, end: str, *, snapshot: bool = False) -> dict:
-    path = prices(data, snapshot)
+def train(run: str, data: str, start: str, end: str) -> dict:
+    path = prices(data)
     stamp = digest(path)
     panel = Panel.load(path)
     require(stamp == digest(path), "Input changed during load")
@@ -67,7 +65,6 @@ def train(run: str, data: str, start: str, end: str, *, snapshot: bool = False) 
     save(folder / "frames.json", frames)
     manifest = dict(
         data=data,
-        snapshot=snapshot,
         prices=stamp,
         sources=sources(),
         frames=digest(folder / "frames.json"),
@@ -89,7 +86,7 @@ def load_run(run: str) -> tuple[Path, dict, dict]:
     manifest = read(folder / "manifest.json")
     require(manifest["sources"] == sources(), "Sources or settings changed")
     require(digest(folder / "frames.json") == manifest["frames"], "Frames changed")
-    path = prices(manifest["data"], manifest["snapshot"])
+    path = prices(manifest["data"])
     require(digest(path) == manifest["prices"], "Price data changed")
     return folder, manifest, read(folder / "frames.json")
 
@@ -105,7 +102,7 @@ def preflight(run: str) -> tuple[Path, dict, dict]:
 
 def infer(run: str) -> dict:
     folder, manifest, frames = preflight(run)
-    with predictor("D04") as model:
+    with predictor() as model:
         answers = record(frames, model)
     save(folder / "answers.json", answers)
     save(
@@ -123,7 +120,7 @@ def backtest(run: str) -> dict:
         "Mismatched predictions",
     )
     require(receipt["answers"] == digest(folder / "answers.json"), "Responses changed")
-    path = prices(manifest["data"], manifest["snapshot"])
+    path = prices(manifest["data"])
     panel = Panel.load(path)
     require(digest(path) == manifest["prices"], "Prices changed")
     result = evaluate(panel, frames, read(folder / "answers.json"), Limits.load())
@@ -139,20 +136,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="cmd", required=True)
     commands.add_parser("demo", help="Synthetic prices, scripted votes, CPU only")
+    commands.add_parser("fetch-model", help="Fetch the pinned 9B weights")
     fit = commands.add_parser("train", help="Train on data/DATA.npz, dates inclusive")
     fit.add_argument("run", type=name)
     fit.add_argument("data", type=name)
     fit.add_argument("start", type=day)
     fit.add_argument("end", type=day)
-    fit.add_argument("--snapshot", action="store_true", help="Read a collected or imported dataset")
     for cmd in ("check", "infer", "backtest"):
         commands.add_parser(cmd).add_argument("run", type=name)
     args = parser.parse_args()
     try:
         if args.cmd == "demo":
             result = example()
+        elif args.cmd == "fetch-model":
+            fetch_model("D04")
+            result = dict(verified="D04")
         elif args.cmd == "train":
-            result = train(args.run, args.data, args.start, args.end, snapshot=args.snapshot)
+            result = train(args.run, args.data, args.start, args.end)
         elif args.cmd == "check":
             preflight(args.run)
             result = dict(run=args.run, ownership="verified", gpu_loaded=False)

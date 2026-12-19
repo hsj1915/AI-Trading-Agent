@@ -1,6 +1,11 @@
 import sys
+import tempfile
 import unittest
+from contextlib import nullcontext
+from pathlib import Path
 from unittest.mock import patch
+
+import numpy as np
 
 from alphacue import runtime, strategy
 from alphacue.device import check_gpu
@@ -50,6 +55,40 @@ class EntryTests(unittest.TestCase):
             self.assertEqual(r["stats"]["agent"]["sessions"], 12)
             self.assertGreater(r["stats"]["agent"]["count"], 0)
             loader.assert_not_called()
+
+
+class PipelineTests(unittest.TestCase):
+    def test_fresh_run_and_replay(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT) as work:
+            folder = Path(work)
+            data = folder / "data"
+            data.mkdir()
+            panel = strategy.synthetic()
+            np.savez(data / "sample.npz", **vars(panel))
+
+            def new_run(run):
+                dest = folder / "artifacts/runs" / run
+                dest.mkdir(parents=True)
+                return dest
+
+            with (
+                patch.object(strategy, "ROOT", folder),
+                patch.object(strategy, "new_run", new_run),
+                patch.object(strategy, "validate") as checks,
+                patch.object(strategy, "predictor", return_value=nullcontext(lambda q, menu: "W")),
+            ):
+                strategy.train("run1", "sample", panel.days[31], panel.days[33])
+                strategy.infer("run1")
+                checks.assert_called_once()
+                stats = strategy.backtest("run1")
+                self.assertEqual(stats["stats"]["agent"]["sessions"], 3)
+                self.assertEqual(stats["stats"]["agent"]["count"], 0)
+                self.assertEqual(strategy.backtest("run1"), stats)
+                with self.assertRaises(ValueError):
+                    strategy.infer("run1")
+                (folder / "artifacts/runs/run1/answers.json").write_text("{}")
+                with self.assertRaises(ValueError):
+                    strategy.backtest("run1")
 
 
 class BindingTests(unittest.TestCase):

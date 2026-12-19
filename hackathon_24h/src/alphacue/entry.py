@@ -2,9 +2,9 @@
 
 import hashlib
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import replace
 
-from .agent import Intent, Predict
 from .market import Panel, candidates
 from .metrics import paired, summary
 from .net_return import Sample, fit, observations, predict, snapshot
@@ -12,6 +12,7 @@ from .replay import Account
 from .risk import Limits, settings
 from .runtime import encode, require
 
+Predict = Callable[[str, str], str]
 SLOTS = (24, 30)
 FIELDS = ("net", "loss", "score", "change", "relative")
 
@@ -19,7 +20,7 @@ FIELDS = ("net", "loss", "score", "change", "relative")
 def slate(panel: Panel, i: int, model: dict) -> dict[str, list[dict]]:
     """Freeze names at 11:00 and refresh only their observations at 11:30."""
     first = snapshot(panel, i, SLOTS[0])
-    codes = candidates(first, [])
+    codes = candidates(first)
     result = {}
     for t in SLOTS:
         rows = first if t == SLOTS[0] else snapshot(panel, i, t)
@@ -131,8 +132,8 @@ def account(panel: Panel, frames: dict, limits: Limits, decisions: dict | None) 
     """The no-LLM control differs only in the entry decision."""
     book = Account(limits)
 
-    def policy(t: int, held: str | None = None, entry: float | None = None) -> Intent:
-        require(held is None and t in SLOTS, "Unexpected decision")
+    def policy(t: int) -> str | None:
+        require(t in SLOTS, "Unexpected decision")
         rows = frames[day]["slate"][str(t)]
         if decisions is None:
             best = max(rows, key=lambda r: r["score"], default=None)
@@ -140,10 +141,10 @@ def account(panel: Panel, frames: dict, limits: Limits, decisions: dict | None) 
         else:
             code = decisions[day][str(t)]["code"]
         require(code is None or code in {r["code"] for r in rows}, "Outside slate")
-        return Intent("BUY", code) if code else Intent("WAIT")
+        return code
 
     for day in sorted(frames):
-        book.session(panel, panel.days.index(day), policy, exit_mode="30")
+        book.session(panel, panel.days.index(day), policy)
     return book.result()
 
 

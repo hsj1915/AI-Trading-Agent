@@ -1,5 +1,0 @@
-code,doc_id,published,received,kind,text,family,target
-000001,example1,20260106,20260106,sales,"매출액 | 당해실적 | 1,200 | 900 |",first,매출 증가
-000002,example2,20260107,20260107,contract,"정정사유 | 공시 유보 기한 연장",second,공시 유보 기한 변경
-000003,example3,20260202,20260202,sales,"매출액 | 당해실적 | 900 | 1,030 |",third,매출 감소
-000004,example4,20260203,20260203,news,"신제품 공개",fourth,제품·기술 공개 또는 검증

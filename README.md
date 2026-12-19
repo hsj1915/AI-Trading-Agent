@@ -2,7 +2,7 @@
 
 국내 주식 5분봉에서 초과수익(Alpha)의 신호(Cue)를 찾는 매매 에이전트입니다. **두 개의 시계열 모델이 30분 뒤의 순수익과 손실을 추정하고, Qwen3.5 9B가 한 종목을 고르거나 매수를 보류합니다.** 주문 수량과 청산 시점은 코드가 결정합니다.
 
-[실행 가이드](hackathon_24h/README.md) · [시계열 학습](hackathon_24h/src/alphacue/net_return.py) · [9B 판단](hackathon_24h/src/alphacue/entry.py) · [모의 체결](hackathon_24h/src/alphacue/replay.py) · [테스트](hackathon_24h/tests/unit/)
+[실행 가이드](hackathon_24h/README.md) · [시계열 학습](hackathon_24h/src/alphacue/net_return.py) · [9B 추론](hackathon_24h/src/alphacue/inference.py) · [후보 투표](hackathon_24h/src/alphacue/entry.py) · [모의 체결](hackathon_24h/src/alphacue/replay.py) · [테스트](hackathon_24h/tests/unit/)
 
 ## 9B에 진입 판단을 맡기면 어떻게 달라질까?
 
@@ -43,7 +43,7 @@ Set-Location hackathon_24h
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:PYTHONPATH = "src"
-.\.venv\Scripts\python.exe -B -m alphacue.strategy demo
+.\.venv\Scripts\python.exe -B -m alphacue demo
 ```
 
 합성 시세로 학습하고, 9B 응답은 테스트 함수로 대신합니다. **실제 9B 추론과 백테스트**는 [실행 가이드](hackathon_24h/README.md)의 `train → check → infer → backtest` 순서로 진행합니다. 이 경로는 로컬에서 모의 체결만 수행하며 증권사로 주문을 보내지 않습니다.
