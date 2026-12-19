@@ -5,6 +5,7 @@ import json
 import ntpath
 import re
 import sys
+import tomllib
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -73,9 +74,33 @@ def save(p: Path, data: Any) -> None:
         f.write(payload + "\n")
 
 
+def gpu_profile() -> str:
+    """The original host stays pinned. Other checkouts need a local, exact binding."""
+    if ROOT == BOUND:
+        return "NVIDIA TITAN RTX"
+    path = owned(ROOT / "local/gpu.toml")
+    require(path.is_file(), "Unbound GPU host. See local/gpu.toml in the guide")
+    with path.open("rb") as stream:
+        config = tomllib.load(stream)
+    model = config.get("gpu")
+    require(
+        set(config) == {"root", "gpu"}
+        and isinstance(config["root"], str)
+        and Path(config["root"]) == ROOT
+        and isinstance(model, str)
+        and model.startswith("NVIDIA ")
+        and model == model.strip()
+        and "," not in model
+        and len(model.splitlines()) == 1,
+        "Invalid checkout or GPU name",
+    )
+    return str(model)
+
+
 def verify_host(executable: Path | None = None) -> None:
-    """Only the designated Windows installation may start a GPU process."""
-    require(ROOT == BOUND == Path.cwd() and ROOT.resolve() == BOUND, "Unbound GPU host")
+    """Require an explicitly bound Windows checkout and its own interpreter."""
+    require(sys.platform == "win32" and ROOT == Path.cwd() == ROOT.resolve(), "Unbound GPU host")
+    gpu_profile()
     exe = owned(executable or Path(sys.executable))
     require(
         exe == ROOT / ".venv/Scripts/python.exe" and Path(sys.prefix) == ROOT / ".venv",

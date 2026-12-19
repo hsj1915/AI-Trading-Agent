@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from .runtime import ROOT, digest, owned, require, verify_host
+from .runtime import ROOT, digest, gpu_profile, owned, require, verify_host
 
 SMI = Path(r"C:\Windows\System32\nvidia-smi.exe")
 LOCK = ROOT / "local/D03/gpu.lock"
@@ -77,10 +77,10 @@ def verify_files(key: str, base: Path) -> None:
         require(digest(owned(base / filename, base)) == h, "Model checksum mismatch")
 
 
-def check_gpu(report: str) -> None:
+def check_gpu(report: str, expected: str = "NVIDIA TITAN RTX") -> None:
     model, free, busy = report.strip().split(", ")
     require(
-        model == "NVIDIA TITAN RTX" and int(free) >= 15500 and 0 <= int(busy) <= 70,
+        model == expected and int(free) >= 15500 and 0 <= int(busy) <= 70,
         "GPU occupied or unsupported",
     )
 
@@ -138,7 +138,8 @@ def exclusive(key: str) -> Iterator[Path]:
                     text=True,
                     timeout=10,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                )
+                ),
+                expected=gpu_profile(),
             )
             os.environ.update(env)
             sys.path[:0] = [str(p) for p in paths]

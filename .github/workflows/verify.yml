@@ -32,4 +32,6 @@ jobs:
       - run: python examples/build_fixture.py
       - run: python -m alphacue import-snapshot sample fixture fixture
       - run: python -m alphacue validate sample
+      - run: python -m alphacue.strategy demo
+      - run: python -m alphacue.strategy train cpu_check sample 20270217 20270303 --snapshot
       - run: python -m alphacue prepare trial labels 20260201

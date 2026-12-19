@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="936" viewBox="0 0 1080 936" lang="ko" role="img" aria-labelledby="title description">
+<title id="title">AlphaCue의 30분 매매 판단</title>
+<desc id="description">완성된 5분봉에서 고른 최대 5개 후보의 예상 순수익과 예상 손실을 9B에 입력한다. 과반 선택 때 한도를 확인하고, 보류하면 한 번 재평가한다. 체결 30분 뒤 청산하며 손절과 위험 규칙이 우선한다.</desc>
+<style>
+text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1d1d1f;text-anchor:middle;letter-spacing:-.7px}
+.h{font-size:32px;font-weight:700;letter-spacing:-1.2px}
+.b{font-size:23px;fill:#49494e}
+.k{font-size:21px;fill:#06c;font-weight:600;letter-spacing:-.3px}
+.n{font-size:41px;font-weight:700;letter-spacing:-1.5px}
+.line{stroke:#adb5bf;stroke-width:2.2;stroke-linecap:round;fill:none}
+.flow{stroke:#06c;stroke-width:2.3;stroke-linecap:round;fill:none}
+</style>
+<rect width="1080" height="936" rx="28" fill="#f5f5f7"/>
+<text class="k" x="540" y="58">11:00 · 국내 주식 5분봉</text>
+<text class="h" x="540" y="109">업종 강세와 거래대금으로 최대 5종목 선정</text>
+<path class="line" d="M540 142v22M278 190v-8q0-18 18-18h488q18 0 18 18v8"/>
+<text class="k" x="278" y="234">릿지 회귀 1</text>
+<text class="h" x="278" y="283">예상 순수익</text>
+<text class="b" x="278" y="323">거래비용을 뺀 30분 수익률</text>
+<text class="k" x="802" y="234">릿지 회귀 2</text>
+<text class="h" x="802" y="283">예상 손실</text>
+<text class="b" x="802" y="323">수익일 때는 0, 손실일 때는 손실률의 절댓값</text>
+<path class="line" d="M278 355v9q0 18 18 18h488q18 0 18-18v-9M540 382v22"/>
+<circle cx="540" cy="404" r="4.5" fill="#06c"/>
+<text class="k" x="540" y="448">Qwen3.5 9B</text>
+<text class="n" x="540" y="509">한 종목을 고르거나 매수를 보류</text>
+<text class="b" x="540" y="554">종목명을 가리고 후보 순서를 바꿔 최대 세 번 판단합니다.</text>
+<path class="line" d="M540 584v22M278 632v-8q0-18 18-18h488q18 0 18 18v8"/>
+<circle cx="278" cy="632" r="4.5" fill="#06c"/>
+<circle cx="802" cy="632" r="4.5" fill="#06c"/>
+<text class="h" x="278" y="690">과반 선택 시 매수 검토</text>
+<text class="b" x="278" y="734">비중과 손실 한도 확인 후 모의 체결</text>
+<text class="h" x="802" y="690">보류 시 11:30에 재판단</text>
+<text class="b" x="802" y="734">같은 후보를 갱신하고 다시 보류하면 종료</text>
+<path class="flow" d="M802 759v10q0 15-15 15H603M477 784H293q-15 0-15-15v-9m-7 7 7-8 7 8"/>
+<text class="k" x="540" y="791">매수 선택</text>
+<path d="M60 829H1020" stroke="#c8cbd1" stroke-width="1.5"/>
+<text class="h" x="540" y="894">체결 30분 뒤 청산 · 손절과 계좌 한도 우선</text>
+</svg>
