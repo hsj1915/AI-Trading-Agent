@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1810" viewBox="0 0 1080 1810" lang="ko" role="img" aria-labelledby="title description">
+<title id="title">AlphaCue | 후보 선정부터 모의 체결까지</title>
+<desc id="description">퀀트가 오전 11시에 후보를 고정한다. 9B는 시계열 확률과 수신이 확인된 기업 발표가 있으면 그 해석을 함께 본다. 후보 순서를 바꿔 같은 종목에 과반이 모이면 주문 한도를 검사한다. 보류하면 11시 30분에 한 번 더 판단한다. 매수 결정 30분 뒤 매도 여부를 판단하며 계좌 위험 규칙이 우선한다.</desc>
+<style>
+text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1d1d1f;text-anchor:middle;letter-spacing:-.7px}
+.h{font-size:32px;font-weight:700;letter-spacing:-1.2px}
+.b{font-size:23px;fill:#49494e}
+.k{font-size:21px;fill:#06c;font-weight:600;letter-spacing:-.3px}
+.n{font-size:41px;font-weight:700;letter-spacing:-1.5px}
+.line{stroke:#adb5bf;stroke-width:2.2;stroke-linecap:round;fill:none}
+.flow{stroke:#06c;stroke-width:2.3;stroke-linecap:round;fill:none}
+</style>
+<rect width="1080" height="1810" rx="28" fill="#f5f5f7"/>
+<!-- Parallel feeds and eligibility -->
+<text class="k" x="278" y="58">시세</text>
+<text class="h" x="278" y="107">국내 주식 5분봉</text>
+<text class="b" x="278" y="149">마감된 봉과 직전 20거래일 거래대금</text>
+<text class="k" x="802" y="58">기업 발표</text>
+<text class="h" x="802" y="107">KIND 공시와 기업 뉴스룸</text>
+<text class="b" x="802" y="149">수신 후 첫 거래일에 종목별 최신 문서 연결</text>
+<path class="line" d="M278 177v10q0 18 18 18h488q18 0 18-18v-10M540 205v26"/>
+<circle cx="540" cy="231" r="4.5" fill="#06c"/>
+<text class="h" x="540" y="283">퀀트가 매수 후보를 최대 5개로 압축</text>
+<text class="b" x="540" y="326">일평균 거래대금 30억 원 이상인 상위 150종목에서</text>
+<text class="b" x="540" y="360">업종 강세, 상승세, 거래 급증, 기업 발표를 기준으로 추립니다.</text>
+<path class="line" d="M540 388v25M278 440v-9q0-18 18-18h488q18 0 18 18v9"/>
+<!-- Independent evidence streams -->
+<text class="k" x="278" y="481">시계열 모델</text>
+<text class="h" x="278" y="528">로지스틱 회귀</text>
+<text class="b" x="278" y="570">2거래일 전까지의 6개 지표로 학습</text>
+<text class="b" x="278" y="604">30분 뒤 업종 대비 초과수익 확률 추정</text>
+<text class="k" x="802" y="481">문서 해석 모델</text>
+<text class="h" x="802" y="528">Qwen2.5 7B QLoRA</text>
+<text class="b" x="802" y="570">매출 증감과 계약 변경, 뉴스 유형을 학습</text>
+<text class="b" x="802" y="604">코드로 원문 수치와 정정 항목 대조</text>
+<path class="line" d="M278 635v9q0 18 18 18h488q18 0 18-18v-9M540 662v25"/>
+<circle cx="540" cy="687" r="4.5" fill="#06c"/>
+<text class="k" x="540" y="734">11:00  ·  Qwen3.5 9B 기본형</text>
+<text class="n" x="540" y="799">한 종목을 고르거나 매수를 보류</text>
+<text class="b" x="540" y="846">같은 자료를 두고 후보 순서만 바꿔 최대 세 번 판단합니다.</text>
+<text class="b" x="540" y="883">종목별로 표를 세어 과반을 얻은 종목이 없으면 매수를 보류합니다.</text>
+<g transform="translate(0 100)">
+<path class="line" d="M540 834v24M278 887v-11q0-18 18-18h488q18 0 18 18v11"/>
+<circle cx="278" cy="887" r="4.5" fill="#06c"/>
+<circle cx="802" cy="887" r="4.5" fill="#06c"/>
+<!-- The retry rejoins only the buy path -->
+<text class="h" x="278" y="944">과반을 얻으면 매수 검토</text>
+<text class="b" x="278" y="990">종목당 최대 20%까지 투자</text>
+<text class="b" x="278" y="1025">계획 손실은 계좌의 0.5% 이내</text>
+<text class="h" x="802" y="944">보류하면 11:30에 재검토</text>
+<text class="b" x="802" y="990">새 시세로 같은 후보를 한 번 더 비교</text>
+<text class="b" x="802" y="1025">다시 보류하면 당일 거래 종료</text>
+<path class="flow" d="M802 1053v18q0 16-16 16H575M505 1087H408q-14 0-14-14v-16m-7 7 7-8 7 8"/>
+<text class="k" x="540" y="1094">매수</text>
+<path class="line" d="M278 1053v62q0 18 18 18h244v24"/>
+<circle cx="540" cy="1157" r="4.5" fill="#06c"/>
+<text class="h" x="540" y="1211">주문 한도를 통과하면 모의 체결</text>
+<text class="b" x="540" y="1254">직전 5분봉 거래량의 1% 이내로 주문하고, 기준가보다 2% 넘게 오르면 매수하지 않습니다.</text>
+<path class="line" d="M540 1286v29"/>
+<circle cx="540" cy="1315" r="4.5" fill="#06c"/>
+<g transform="translate(0 160)">
+<text class="h" x="540" y="1214">매수 결정 30분 뒤, 9B가 매도 또는 보유 선택</text>
+<text class="b" x="540" y="1259">5분봉 종가가 매수가보다 3% 이상 내리거나 체결 후 60분이 지나면 매도를 요청합니다.</text>
+<text class="b" x="540" y="1296">계좌 고점 대비 8% 하락 시 신규 매수를 막고, 10% 하락 시 비상 매도를 요청합니다.</text>
+<path d="M64 1351H1016" stroke="#c8cbd1" stroke-width="1.5"/>
+<text class="k" x="278" y="1405">현재 실행 경로</text>
+<text class="h" x="278" y="1452">과거 시세로 모의 체결</text>
+<text class="b" x="278" y="1497">판단 5분 뒤 시가와 거래 비용 반영</text>
+<text class="k" x="802" y="1405">본선 연결 경로</text>
+<text class="h" x="802" y="1452">키움 REST API 모의 주문</text>
+<text class="b" x="802" y="1497">대회에서 허용한 LLM과 연동 예정</text>
+</g>
+</g>
+</svg>

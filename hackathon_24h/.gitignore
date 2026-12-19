@@ -32,6 +32,7 @@ __pycache__/
 !/tests/unit/
 /docs/*
 !/docs/alphacue-pipeline.svg
+!/docs/alphacue-current.svg
 !/docs/validation-release.md
 /config/*
 !/config/D01_sources.txt
