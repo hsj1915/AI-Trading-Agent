@@ -12,32 +12,9 @@
 
 두 실험은 **모의 매수 이후**에 갈립니다. 같은 종목을 같은 시점에 샀을 때, 정해진 규칙으로 매도하는 경우와 FinExit-9B가 매도 시점을 판단하는 경우를 비교했습니다.
 
-```mermaid
-flowchart TB
-    market("11:00 · 국내 주식 5분봉<br/>업종 강도와 거래대금 분석<br/>최대 5종목 선정")
-    market --> gain("릿지 회귀 ①<br/>30분 예상 순수익")
-    market --> loss("릿지 회귀 ②<br/>30분 예상 손실")
-    gain --> entry("진입 · Qwen3.5 9B 기본형<br/>매수 종목 선택 또는 보류<br/>순서를 바꿔 최대 3회 투표")
-    loss --> entry
-    entry --> wait("과반 없음 · 매수 보류<br/>11:30에 같은 후보 재평가")
-    entry --> order("한 종목이 과반 확보<br/>위험 한도 확인 후 모의 매수")
-    wait -.-> order
-    wait --> cash("다시 보류하면<br/>당일 거래 종료")
-    order --> fixed("공개 실험 · 고정 규칙<br/>5분봉 종가로 손절 확인<br/>30분 뒤 매도")
-    order --> model("별도 연구 · FinExit-9B<br/>5분 간격으로 매도·보유 판단<br/>최대 30분 보유")
-    fixed --> close("손절과 계좌 한도 우선<br/>순수익률과 최대낙폭 비교")
-    model --> close
+![AlphaCue 매매 과정. Qwen3.5 9B 기본형이 종목을 선택하거나 보류합니다. 모의 매수 후에는 고정 규칙에 따른 청산과 FinExit-9B의 매도·보유 판단을 비교합니다.](hackathon_24h/docs/alphacue-entry.svg)
 
-    classDef plain fill:#f5f5f7,stroke:#d2d2d7,color:#1d1d1f,stroke-width:1px
-    classDef focus fill:#eef5ff,stroke:#0066cc,color:#064f99,stroke-width:1.5px
-    classDef quiet fill:#ffffff,stroke:#d2d2d7,color:#49494e,stroke-dasharray:4 3
-    class market,gain,loss,order,fixed,close plain
-    class entry,model focus
-    class wait,cash quiet
-    linkStyle default stroke:#98a2af,stroke-width:1.5px
-```
-
-[공개 실험만 그림으로 보기](hackathon_24h/docs/alphacue-entry.svg) · [실행 가이드](hackathon_24h/README.md) · [테스트](hackathon_24h/tests/unit/)
+[그림 크게 보기](hackathon_24h/docs/alphacue-entry.svg) · [실행 가이드](hackathon_24h/README.md) · [테스트](hackathon_24h/tests/unit/)
 
 <details>
 <summary>후보 선정부터 손절까지 단계별 기준 보기</summary>
